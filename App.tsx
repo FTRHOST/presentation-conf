@@ -5,10 +5,11 @@ import SmartPosterSlide from './slides/SmartPosterSlide';
 import SmartPosterDetailSlide from './slides/SmartPosterDetailSlide';
 import ServerSimSlide from './slides/ServerSimSlide';
 import QuantumSlide from './slides/QuantumSlide';
+import QuantumDetailSlide from './slides/QuantumDetailSlide';
 import ContactSlide from './slides/ContactSlide';
 import { Maximize, Minimize } from 'lucide-react';
 
-const TOTAL_SLIDES = 7;
+const TOTAL_SLIDES = 8;
 
 // MANUAL IMAGE CONFIGURATION
 // These paths correspond to files in your project's 'public' folder.
@@ -20,7 +21,8 @@ const SLIDE_CONFIG: Record<number, string[]> = {
   3: [],                                 // Slide 4 (Smart Poster Detail)
   4: ["/4a.png", "/4b.png", "/4c.png"], // Slide 5 (Server Sim)
   5: ["/5a.png", "/5b.png", "/5c.png"], // Slide 6 (Quantum)
-  6: ["/6a.png", "/6b.png", "/6c.png"], // Slide 7 (Contact)
+  6: [],                                 // Slide 7 (Quantum Detail)
+  7: ["/6a.png", "/6b.png", "/6c.png"], // Slide 8 (Contact)
 };
 
 export default function App() {
@@ -183,7 +185,10 @@ export default function App() {
           <QuantumSlide isActive={currentSlide === 5} customImages={SLIDE_CONFIG[5]} />
         </div>
         <div className={getSlideClass(6)}>
-          <ContactSlide isActive={currentSlide === 6} customImages={SLIDE_CONFIG[6]} />
+          <QuantumDetailSlide isActive={currentSlide === 6} />
+        </div>
+        <div className={getSlideClass(7)}>
+          <ContactSlide isActive={currentSlide === 7} customImages={SLIDE_CONFIG[7]} />
         </div>
       </div>
 

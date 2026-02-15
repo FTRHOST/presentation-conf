@@ -1,169 +1,175 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface ServerSimSlideProps {
   isActive: boolean;
   customImages?: string[];
 }
 
-const ServerSimSlide: React.FC<ServerSimSlideProps> = ({ isActive, customImages }) => {
-  const [currentImgIndex, setCurrentImgIndex] = useState(0);
-  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+const TypewriterText = ({ text, delay = 0, onComplete }: { text: string, delay?: number, onComplete?: () => void }) => {
+  const [displayedText, setDisplayedText] = useState("");
+  
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (delay >= 0) {
+      timeout = setTimeout(() => {
+        let i = 0;
+        const interval = setInterval(() => {
+          setDisplayedText(text.slice(0, i + 1));
+          i++;
+          if (i >= text.length) {
+            clearInterval(interval);
+            if (onComplete) onComplete();
+          }
+        }, 50);
+      }, delay);
+    }
+    return () => clearTimeout(timeout);
+  }, [text, delay]);
 
-  // Filter images that haven't failed yet
-  const availableImages = (customImages || []).filter(src => !failedImages.has(src));
+  return <span>{displayedText}</span>;
+};
+
+const ServerSimSlide: React.FC<ServerSimSlideProps> = ({ isActive }) => {
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
-    if (isActive) {
-      setCurrentImgIndex(0);
-
-      if (availableImages.length > 1) {
-        const interval = setInterval(() => {
-          setCurrentImgIndex(prev => (prev + 1) % availableImages.length);
-        }, 5000);
-        return () => clearInterval(interval);
-      }
+    if (!isActive) {
+      setStep(0);
+      return;
     }
-  }, [isActive, availableImages.length]);
 
-  const handleImageError = (src: string) => {
-    setFailedImages(prev => {
-      const newSet = new Set(prev);
-      newSet.add(src);
-      return newSet;
-    });
-  };
+    // Sequence timing
+    const timers = [
+      setTimeout(() => setStep(1), 1500), // Start typing '1'
+      setTimeout(() => setStep(2), 2500), // Switch to Deploy Menu
+      setTimeout(() => setStep(3), 3500), // Type ID '01'
+      setTimeout(() => setStep(4), 4500), // Type Name 'Test'
+      setTimeout(() => setStep(5), 5500), // Type Location 'id'
+      setTimeout(() => setStep(6), 6500), // Show Success
+      setTimeout(() => setStep(7), 8000), // Show Final Dashboard
+    ];
 
-  const codeLines = [
-    { text: "# Initializing server instance...", color: "text-gray-500 italic", indent: 0 },
-    { text: "class ServerManager:", color: "text-purple-400", indent: 0 },
-    { text: "def __init__(self, capacity: int):", color: "text-purple-400", indent: 4 },
-    { text: "self.capacity = capacity", color: "text-gray-300", indent: 8 },
-    { text: "self.active_connections = 0", color: "text-gray-300", indent: 8 },
-    { text: " ", text2: "", indent: 0 },
-    { text: "def handle_request(self):", color: "text-purple-400", indent: 4 },
-    { text: "if self.active_connections < self.capacity:", color: "text-purple-400", indent: 8 },
-    { text: "self.active_connections += 1", color: "text-gray-300", indent: 12 },
-    { text: "return True", color: "text-purple-400", indent: 12 }
-  ];
+    return () => timers.forEach(t => clearTimeout(t));
+  }, [isActive]);
+
+  const asciiHeader = `   ______ __                     __  __  __
+  / ____// /____  __  __ ____   / / / / / /__  __
+ / /    / // __ \\/ / / // __ \\ / / / / / // / / /
+/ /___ / // /_/ // /_/ // /_/ // /_/ // // /_/ /
+\\____//_/ \\____/ \\__,_//_____/ \\____//_/ \\__,_/
+       -- SERVER MANAGEMENT SIMULATOR BY FTR--`;
+
+  const menuOptions = (
+    <div className="space-y-1 mt-4">
+      <p className="font-bold">COMMAND CENTER:</p>
+      <p>
+        <span className="text-google-green">[1] Deploy Server</span>{"   "}
+        <span className="text-google-blue">[2] Config Server</span>{"   "}
+        <span className="text-google-red">[3] Terminasi Server</span>
+      </p>
+      <p>[4] Search          [5] Analitik        [6] Sortir</p>
+      <p><span className="text-google-yellow">[7] Save & Exit</span>     [Enter] Refresh</p>
+    </div>
+  );
 
   return (
-    <main className="relative h-full w-full flex items-center justify-center p-4 md:p-8 lg:p-12 overflow-hidden bg-black">
-      
-      {/* Background with Motion */}
-      <motion.div 
-        initial={{ scale: 1.2, opacity: 0 }}
-        animate={isActive ? { scale: 1, opacity: 0.6 } : { scale: 1.2, opacity: 0 }}
-        transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0"
-      >
-        {/* Default Fallback (Solid White instead of placeholder) */}
-        {availableImages.length === 0 && (
-          <div className="absolute inset-0 bg-white" />
-        )}
+    <main className="relative h-full w-full flex items-center justify-center p-6 md:p-12 overflow-hidden bg-white">
+      <div className="w-full max-w-6xl relative z-10 flex flex-col lg:flex-row gap-12 items-center">
         
-        {/* Custom Images */}
-        {availableImages.map((src, idx) => (
-            <img 
-              key={src}
-              src={src} 
-              alt={`Background ${idx}`} 
-              onError={() => handleImageError(src)}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${idx === currentImgIndex ? 'opacity-100' : 'opacity-0'}`}
-              style={{ zIndex: 1 }}
-            />
-        ))}
-
-        {/* Dark overlay to make terminal pop */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent" style={{ zIndex: 2 }}></div>
-      </motion.div>
-
-      <div className={`w-full max-w-6xl relative z-10 flex flex-col md:flex-row gap-8 items-center`}>
-        
-        {/* Description Panel (Left) */}
+        {/* Left Info */}
         <motion.div 
-          initial={{ opacity: 0, x: -50 }}
-          animate={isActive ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
-          transition={{ duration: 1, delay: 0.4 }}
-          className="w-full md:w-1/3 order-2 md:order-1 text-white space-y-6 bg-black/40 p-6 rounded-2xl backdrop-blur-md border border-white/10"
+          initial={{ opacity: 0, x: -30 }}
+          animate={isActive ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }}
+          transition={{ duration: 1 }}
+          className="w-full lg:w-1/3 space-y-6"
         >
-           <h1 className="text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-google-blue to-cyan-400">
-              Server Simulation
+           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-google-blue/10 border border-google-blue/20 text-google-blue text-xs font-bold uppercase tracking-widest">
+              Python CLI Application
+           </div>
+           <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
+              Real-time <span className="text-google-blue">Cloud</span> Control
            </h1>
-           <p className="text-gray-300 text-sm leading-relaxed">
-             A creative Python application built for Basic Programming. It required managing active connections, server capacity, and request handling logic.
+           <p className="text-gray-600 text-lg leading-relaxed">
+             A complete infrastructure management suite. Experience seamless server orchestration with our high-performance Python terminal interface.
            </p>
-           
-           <div className="space-y-4 pt-4 border-t border-white/10">
-              <div className="flex items-center justify-between">
-                 <span className="text-xs font-mono text-gray-400 uppercase">Complexity</span>
-                 <div className="flex gap-1">
-                    {[1,2,3,4,5].map(i => <div key={i} className={`w-2 h-2 rounded-full ${i < 5 ? 'bg-green-500' : 'bg-gray-700'}`}></div>)}
-                 </div>
-              </div>
-              <div className="flex items-center justify-between">
-                 <span className="text-xs font-mono text-gray-400 uppercase">Language</span>
-                 <span className="text-xs font-bold text-white bg-blue-600/30 px-2 py-1 rounded border border-blue-500/30">Python 3.11</span>
-              </div>
-           </div>
         </motion.div>
 
-        {/* Terminal Window (Right - Main Focus) */}
+        {/* Terminal */}
         <motion.div 
-          initial={{ opacity: 0, scale: 0.8, rotateY: -10 }}
-          animate={isActive ? { opacity: 1, scale: 1, rotateY: 0 } : { opacity: 0, scale: 0.8, rotateY: -10 }}
-          transition={{ duration: 1.2, type: "spring", stiffness: 50, delay: 0.2 }}
-          className="w-full md:w-2/3 order-1 md:order-2"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={isActive ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.8 }}
+          className="w-full lg:w-2/3"
         >
-           <div className="bg-[#1e1e1e] rounded-xl overflow-hidden shadow-2xl border border-gray-700 font-mono text-sm relative group">
-              {/* Window Header */}
-              <div className="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between border-b border-black">
-                 <div className="flex space-x-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+           <div className="bg-[#0d1117] rounded-2xl overflow-hidden shadow-[0_40px_120px_-20px_rgba(0,0,0,0.5)] border border-white/10 font-mono text-[9px] md:text-xs relative">
+              <div className="bg-[#161b22] px-5 py-3 flex items-center justify-between border-b border-white/5 text-gray-500">
+                 <div className="flex gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#27c93f]"></div>
                  </div>
-                 <div className="text-gray-400 text-xs">server_manager.py</div>
-                 <div className="text-gray-500 text-xs">80x24</div>
+                 <span className="text-[10px] uppercase font-bold tracking-widest">ftr@cloud-manager: ~/simulator</span>
+                 <div className="w-10"></div>
               </div>
 
-              {/* Code Content with Typing Animation */}
-              <div className="p-6 text-gray-300 leading-relaxed overflow-x-auto min-h-[320px]">
-                 {codeLines.map((line, idx) => (
-                   <motion.div 
-                     key={idx}
-                     initial={{ opacity: 0, x: -5 }}
-                     animate={isActive ? { opacity: 1, x: 0 } : { opacity: 0, x: -5 }}
-                     transition={{ delay: 0.6 + (idx * 0.1) }}
-                     style={{ paddingLeft: `${line.indent * 4}px` }}
-                     className="min-h-[1.5em]"
-                   >
-                     <span className={line.color}>{line.text}</span>
-                   </motion.div>
-                 ))}
-                 
-                 {/* Cursor Animation */}
-                 <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={isActive ? { opacity: 1 } : { opacity: 0 }}
-                    transition={{ delay: 2 }}
-                    className="mt-4 flex items-center gap-2"
-                 >
-                    <span className="text-green-500">➜</span>
-                    <span className="text-blue-400">~/projects</span>
-                    <motion.span 
-                      animate={{ opacity: [1, 0] }}
-                      transition={{ duration: 0.8, repeat: Infinity }}
-                      className="w-2 h-4 bg-gray-400 block"
-                    ></motion.span>
-                 </motion.div>
+              <div className="p-6 md:p-10 text-gray-300 min-h-[480px]">
+                 <pre className="text-cyan-400 font-bold mb-6 leading-tight whitespace-pre">
+                    {asciiHeader}
+                 </pre>
+
+                 <div className="relative">
+                    <AnimatePresence mode="wait">
+                       {/* Scene 1: Initial Dashboard */}
+                       {(step === 0 || step === 1) && (
+                         <motion.div key="sc1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                            <p className="text-google-yellow mb-4">Belum ada server yang aktif. Silakan deploy server baru.</p>
+                            {menuOptions}
+                            <div className="mt-6 flex items-center gap-2">
+                               <span className="text-cyan-400 font-bold">root@cloud-manager:~$</span>
+                               {step === 1 ? <TypewriterText text="1" /> : null}
+                               <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} className="w-2 h-4 bg-gray-500" />
+                            </div>
+                         </motion.div>
+                       )}
+
+                       {/* Scene 2: Deploy Menu */}
+                       {(step >= 2 && step <= 6) && (
+                         <motion.div key="sc2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2 text-sm">
+                            <p className="text-cyan-400 font-bold mb-4">--- ➕ DEPLOY SERVER BARU ---</p>
+                            <p>ID Server (unik) : {step >= 3 ? <TypewriterText text="01" /> : <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} className="w-2 h-4 bg-gray-500 inline-block align-middle" />}</p>
+                            {step >= 3 && <p>Nama Server    : {step >= 4 ? <TypewriterText text="Test" /> : <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} className="w-2 h-4 bg-gray-500 inline-block align-middle" />}</p>}
+                            {step >= 4 && <p>Lokasi Datacenter: {step >= 5 ? <TypewriterText text="id" /> : <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} className="w-2 h-4 bg-gray-500 inline-block align-middle" />}</p>}
+                            
+                            {step >= 6 && (
+                              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-google-green font-bold mt-6">
+                                Server berhasil di-deploy!
+                              </motion.p>
+                            )}
+                         </motion.div>
+                       )}
+
+                       {/* Scene 3: Final Table */}
+                       {step === 7 && (
+                         <motion.div key="sc3" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                            <pre className="leading-relaxed">
+{`ID       | NAMA SERVER     | LOKASI     | STATUS     | CPU LOAD           | RAM LOAD           | UPTIME
+---------------------------------------------------------------------------------------------------------
+01       | Test            | id         | `}<span className="text-google-green">● Aktif</span>{`    | [██░░░░░░░░]  24.6% | [█░░░░░░░░░]  11.7% | 1s
+---------------------------------------------------------------------------------------------------------`}
+                            </pre>
+                            {menuOptions}
+                            <div className="mt-6 flex items-center gap-2">
+                               <span className="text-cyan-400 font-bold">root@cloud-manager:~$</span>
+                               <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} className="w-2 h-4 bg-gray-500" />
+                            </div>
+                         </motion.div>
+                       )}
+                    </AnimatePresence>
+                 </div>
               </div>
-              
-              {/* Reflection Shine */}
-              <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-white/5 to-transparent pointer-events-none"></div>
            </div>
         </motion.div>
-
       </div>
     </main>
   );
