@@ -16,7 +16,7 @@ const TOTAL_SLIDES = 8;
 // The app will attempt to load these. If a file is missing, it will gracefully fall back to the default background.
 const SLIDE_CONFIG: Record<number, string[]> = {
   0: ["/1a.png", "/1b.png", "/1c.png"], // Slide 1 (Hero)
-  1: ["/2a.png", "/2b.png", "/2c.png"], // Slide 2 (Struggle)
+  1: ["/2a.png", "/2b.png", "/2c.png", "/2d.png", "/2e.png"], // Slide 2 (Struggle)
   2: ["/3a.png", "/3b.png", "/3c.png"], // Slide 3 (Smart Poster)
   3: [],                                 // Slide 4 (Smart Poster Detail)
   4: ["/4a.png", "/4b.png", "/4c.png"], // Slide 5 (Server Sim)

@@ -82,9 +82,11 @@ const ContactSlide: React.FC<ContactSlideProps> = ({ isActive, customImages }) =
 
             <div className="mt-12 flex items-center justify-center gap-6">
                <div className="flex items-center gap-4 bg-black/30 px-6 py-3 rounded-full border border-white/10 hover:bg-black/50 transition-colors cursor-pointer">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-google-blue font-bold text-xl">
-                     M
-                  </div>
+                  <img 
+                    src="/pp.png" 
+                    alt="Muhammad Fathir Al Faruq" 
+                    className="w-12 h-12 rounded-full object-cover border-2 border-white/20 shadow-lg"
+                  />
                   <div className="text-left">
                      <div className="text-sm font-bold text-white">Muhammad Fathir Al Faruq</div>
                      <div className="text-xs text-gray-400 font-medium">UIN Salatiga</div>

@@ -144,6 +144,20 @@ const QuantumSlide: React.FC<QuantumSlideProps> = ({ isActive, customImages }) =
                 State Vectors
               </motion.div>
             </div>
+
+            {/* Collaboration Logos */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={isActive ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+              transition={{ delay: 1.7, duration: 1 }}
+              className="mt-8 pt-6 border-t border-gray-100/50"
+            >
+              <img 
+                src="/logocirq.png" 
+                alt="Cirq, Google AI Quantum, and Google Research Logos" 
+                className="h-20 md:h-28 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity"
+              />
+            </motion.div>
           </div>
         </motion.div>
 

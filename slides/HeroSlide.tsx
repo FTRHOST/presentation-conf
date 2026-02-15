@@ -81,7 +81,7 @@ const HeroSlide: React.FC<HeroSlideProps> = ({ isActive, onNext, customImages })
 
           {/* Heading */}
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-tight mb-6 text-google-text drop-shadow-sm">
-            <span className="block text-2xl md:text-3xl font-medium mb-2 tracking-normal text-gray-700">Good morning, I am</span>
+            <span className="block text-2xl md:text-3xl font-medium mb-2 tracking-normal text-gray-700">Hi everyone, I am</span>
             <span>Muhammad Fathir</span>
             <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-google-blue via-google-red to-google-yellow">
@@ -97,7 +97,7 @@ const HeroSlide: React.FC<HeroSlideProps> = ({ isActive, onNext, customImages })
         </div>
 
         <p className="text-sm md:text-base text-gray-600 mt-8 italic bg-white/60 px-6 py-2 rounded-full border border-white/40 backdrop-blur-md shadow-sm">
-          "A tremendous honor to stand here among such remarkable people."
+          "An honor to be here among great people."
         </p>
       </div>
     </main>
