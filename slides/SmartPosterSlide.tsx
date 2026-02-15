@@ -11,16 +11,18 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
   const controls = useAnimation();
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+  const [isZoomFinished, setIsZoomFinished] = useState(false);
 
   // Filter images that haven't failed yet
   const availableImages = (customImages || []).filter(src => !failedImages.has(src));
 
-  // Cast motion.div to any to avoid TypeScript errors with 'animate' and 'initial' props
+  // Cast motion.div to any to avoid TypeScript errors
   const MotionDiv = motion.div as any;
 
   useEffect(() => {
     if (isActive) {
       setCurrentImgIndex(0);
+      setIsZoomFinished(false); // Reset zoom state when entering
 
       if (availableImages.length > 1) {
         const interval = setInterval(() => {
@@ -28,6 +30,8 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
         }, 5000);
         return () => clearInterval(interval);
       }
+    } else {
+      setIsZoomFinished(false);
     }
   }, [isActive, availableImages.length]);
 
@@ -39,14 +43,16 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
     });
   };
 
+  // Phone/NFC Animation Loop - ONLY triggers after zoom is finished
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || !isZoomFinished) {
+      controls.set({ opacity: 0, y: 80 }); // Ensure it stays hidden during zoom
+      return;
+    }
 
     let isMounted = true;
-    
     const sequence = async () => {
       while (isMounted) {
-        // Move phone to poster
         await controls.start({
           y: 0,
           scale: 1,
@@ -54,32 +60,30 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
           opacity: 1,
           transition: { duration: 1.2, type: "spring", stiffness: 50 }
         });
-        
-        // Tap effect (Wait)
         await new Promise(r => setTimeout(r, 800));
-        
         if (!isMounted) break;
-
-        // Move away
         await controls.start({
           y: 80,
           opacity: 0,
           transition: { duration: 0.8, ease: "easeInOut" }
         });
-        
         await new Promise(r => setTimeout(r, 200));
       }
     };
-    
     sequence();
     return () => { isMounted = false; };
-  }, [controls, isActive]);
+  }, [controls, isActive, isZoomFinished]);
 
   return (
     <main className="flex-grow flex items-center justify-center relative w-full h-full px-4 sm:px-8 lg:px-24 overflow-hidden">
       
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
+      {/* Background Image - Cinematic Zoom Out to Focus */}
+      <motion.div 
+        initial={{ scale: 1.4, opacity: 0 }}
+        animate={isActive ? { scale: 1, opacity: 1 } : { scale: 1.4, opacity: 0 }}
+        transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute inset-0 z-0"
+      >
          {/* Default Fallback (Solid White instead of placeholder) */}
          {availableImages.length === 0 && (
             <div className="absolute inset-0 bg-white" />
@@ -99,40 +103,72 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
 
          <div className="absolute inset-0 bg-white/80 backdrop-blur-sm" style={{ zIndex: 2 }}></div>
          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-transparent" style={{ zIndex: 3 }}></div>
-      </div>
+      </motion.div>
 
       <div className="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center relative z-10 pt-20 lg:pt-0" style={{ zIndex: 10 }}>
         
-        {/* Left Column: Text */}
-        <div className={`flex flex-col gap-6 lg:gap-8 order-2 lg:order-1 transition-all duration-1000 ${isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="flex items-center gap-3">
+        {/* Left Column: Text - Delayed Entrance for AE Style */}
+        <motion.div 
+          initial={{ opacity: 0, x: -30 }}
+          animate={isActive ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
+          className="flex flex-col gap-6 lg:gap-8 order-2 lg:order-1"
+        >
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{ delay: 0.8 }}
+            className="flex items-center gap-3"
+          >
             <span className="text-google-blue font-bold text-5xl opacity-50 select-none">01</span>
             <div className="h-[2px] w-12 bg-google-blue"></div>
             <span className="text-google-blue font-bold tracking-wider text-sm uppercase bg-blue-50 px-2 py-1 rounded">First Semester</span>
-          </div>
+          </motion.div>
+
           <div className="space-y-4">
-            <h1 className="text-4xl lg:text-6xl font-bold leading-tight text-gray-900 drop-shadow-sm">
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+              transition={{ duration: 0.8, delay: 1 }}
+              className="text-4xl lg:text-6xl font-bold leading-tight text-gray-900 drop-shadow-sm"
+            >
               Beyond <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-google-blue to-cyan-500">Theory</span>
-            </h1>
-            <p className="text-gray-700 font-medium text-lg leading-relaxed max-w-lg bg-white/40 p-4 rounded-lg backdrop-blur-sm border border-white/50 shadow-sm">
+            </motion.h1>
+            
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={isActive ? { opacity: 1 } : { opacity: 0 }}
+              transition={{ delay: 1.2, duration: 1 }}
+              className="text-gray-700 font-medium text-lg leading-relaxed max-w-lg bg-white/40 p-4 rounded-lg backdrop-blur-sm border border-white/50 shadow-sm"
+            >
               My journey led me to understand Operating Systems and network systems. I built several exciting projects, such as a <span className="text-google-blue font-bold">Smart Poster integrated with NFC</span>.
-            </p>
+            </motion.p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {['Linux & Windows', 'Networks', 'NFC Tech', 'AI Integration'].map(tech => (
-              <span key={tech} className="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-800 border border-gray-200 shadow-md transform hover:scale-105 transition-transform">{tech}</span>
-            ))}
-          </div>
-        </div>
+        </motion.div>
 
-        {/* Right Column: Visual */}
-        <div className={`relative order-1 lg:order-2 flex justify-center items-center h-[500px] w-full transition-all duration-1000 delay-300 ${isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+        {/* Right Column: Visual - FOCUS ZOOM AREA */}
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.6, y: 50, rotateX: 20 }}
+          animate={isActive ? { opacity: 1, scale: 1, y: 0, rotateX: 0 } : { opacity: 0, scale: 2.5, y: 0, rotateX: 0 }}
+          transition={{ 
+            duration: isActive ? 1.6 : 1.2, 
+            ease: [0.16, 1, 0.3, 1], 
+            delay: isActive ? 0.2 : 0 
+          }}
+          onAnimationComplete={() => setIsZoomFinished(true)}
+          className="relative order-1 lg:order-2 flex justify-center items-center h-[500px] w-full"
+        >
           
           <div className="relative h-full w-full max-w-[400px] perspective-[1000px] flex items-center justify-center">
             
             {/* The Poster */}
-            <div className="absolute w-64 h-96 bg-gray-900 border border-gray-800 rounded-xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.5)] flex flex-col p-2 transform rotate-y-[-10deg] rotate-x-[5deg] transition-transform duration-500 hover:rotate-y-0 hover:rotate-x-0">
+            <motion.div 
+              initial={{ rotateY: 30 }}
+              animate={isActive ? { rotateY: -10 } : { rotateY: 30 }}
+              transition={{ duration: 2, ease: "easeOut" }}
+              className="absolute w-64 h-96 bg-gray-900 border border-gray-800 rounded-xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.5)] flex flex-col p-2 rotate-x-[5deg]"
+            >
                <div className="w-full h-full bg-gradient-to-br from-slate-800 to-black rounded-lg overflow-hidden relative group">
                   <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(68,68,68,.2)_50%,transparent_75%,transparent_100%)] bg-[length:250%_250%,100%_100%] bg-[position:-100%_0,0_0] opacity-20"></div>
                   
@@ -142,7 +178,7 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
                      </div>
                      
                      <div className="text-center space-y-2 mt-4">
-                       <div className="text-3xl font-bold text-white tracking-widest drop-shadow-md">SMART<br/>POSTER</div>
+                       <div className="text-3xl font-bold text-white tracking-widest drop-shadow-md uppercase">SMART<br/>POSTER</div>
                        <div className="text-[10px] text-gray-500 font-mono">13.56 MHz FREQUENCY</div>
                      </div>
                      
@@ -155,9 +191,9 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
                      <div className="text-[8px] text-center text-slate-600 font-mono">UIN SALATIGA • IT DEPT</div>
                   </div>
                </div>
-            </div>
+            </motion.div>
 
-            {/* The Phone */}
+            {/* The Phone - WAITS FOR ZOOM FINISH */}
             <MotionDiv 
               animate={controls}
               initial={{ opacity: 0, y: 80 }}
@@ -175,7 +211,7 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
                   <MotionDiv 
                     className="absolute inset-0 bg-white flex flex-col items-center justify-center p-3 text-center"
                     initial={{ opacity: 0 }}
-                    animate={{ opacity: [0, 0, 1, 1, 0] }}
+                    animate={isZoomFinished ? { opacity: [0, 1, 0] } : { opacity: 0 }}
                     transition={{ duration: 2, repeat: Infinity, times: [0, 0.45, 0.5, 0.9, 1] }}
                   >
                     <div className="w-10 h-10 bg-google-blue rounded-full flex items-center justify-center mb-3 shadow-lg shadow-blue-200">
@@ -188,7 +224,7 @@ const SmartPosterSlide: React.FC<SmartPosterSlideProps> = ({ isActive, customIma
             </MotionDiv>
           </div>
 
-        </div>
+        </motion.div>
       </div>
     </main>
   );

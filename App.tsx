@@ -2,12 +2,13 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import HeroSlide from './slides/HeroSlide';
 import StruggleSlide from './slides/StruggleSlide';
 import SmartPosterSlide from './slides/SmartPosterSlide';
+import SmartPosterDetailSlide from './slides/SmartPosterDetailSlide';
 import ServerSimSlide from './slides/ServerSimSlide';
 import QuantumSlide from './slides/QuantumSlide';
 import ContactSlide from './slides/ContactSlide';
 import { Maximize, Minimize } from 'lucide-react';
 
-const TOTAL_SLIDES = 6;
+const TOTAL_SLIDES = 7;
 
 // MANUAL IMAGE CONFIGURATION
 // These paths correspond to files in your project's 'public' folder.
@@ -16,9 +17,10 @@ const SLIDE_CONFIG: Record<number, string[]> = {
   0: ["/1a.png", "/1b.png", "/1c.png"], // Slide 1 (Hero)
   1: ["/2a.png", "/2b.png", "/2c.png"], // Slide 2 (Struggle)
   2: ["/3a.png", "/3b.png", "/3c.png"], // Slide 3 (Smart Poster)
-  3: ["/4a.png", "/4b.png", "/4c.png"], // Slide 4 (Server Sim)
-  4: ["/5a.png", "/5b.png", "/5c.png"], // Slide 5 (Quantum)
-  5: ["/6a.png", "/6b.png", "/6c.png"], // Slide 6 (Contact)
+  3: [],                                 // Slide 4 (Smart Poster Detail)
+  4: ["/4a.png", "/4b.png", "/4c.png"], // Slide 5 (Server Sim)
+  5: ["/5a.png", "/5b.png", "/5c.png"], // Slide 6 (Quantum)
+  6: ["/6a.png", "/6b.png", "/6c.png"], // Slide 7 (Contact)
 };
 
 export default function App() {
@@ -172,13 +174,16 @@ export default function App() {
           <SmartPosterSlide isActive={currentSlide === 2} customImages={SLIDE_CONFIG[2]} />
         </div>
         <div className={getSlideClass(3)}>
-          <ServerSimSlide isActive={currentSlide === 3} customImages={SLIDE_CONFIG[3]} />
+          <SmartPosterDetailSlide isActive={currentSlide === 3} />
         </div>
         <div className={getSlideClass(4)}>
-          <QuantumSlide isActive={currentSlide === 4} customImages={SLIDE_CONFIG[4]} />
+          <ServerSimSlide isActive={currentSlide === 4} customImages={SLIDE_CONFIG[4]} />
         </div>
         <div className={getSlideClass(5)}>
-          <ContactSlide isActive={currentSlide === 5} customImages={SLIDE_CONFIG[5]} />
+          <QuantumSlide isActive={currentSlide === 5} customImages={SLIDE_CONFIG[5]} />
+        </div>
+        <div className={getSlideClass(6)}>
+          <ContactSlide isActive={currentSlide === 6} customImages={SLIDE_CONFIG[6]} />
         </div>
       </div>
 
